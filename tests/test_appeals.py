@@ -35,7 +35,7 @@ def run_action(client, appeal_id, action, headers, body=None):
 def test_create_appeal_starts_in_new_state_and_writes_history(client):
     appeal = create_appeal(client)
 
-    assert appeal["status"] == "assigned"
+    assert appeal["status"] == "new"
     history = client.get(f"/api/v1/appeals/{appeal['id']}/history").json()
     assert len(history) == 1
     assert history[0]["action"] == "create"
