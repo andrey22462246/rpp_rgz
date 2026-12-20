@@ -80,4 +80,4 @@ pip install matplotlib && python docs/tools/build_docs.py
 ```
 
 Для PNG диаграммы состояний нужен Graphviz (`dot`). BPMN-файл открывается в bpmn.io или Camunda Modeler.
-1
+12
