@@ -1,0 +1,36 @@
+digraph appeal_states {
+  rankdir=LR; fontname="DejaVu Sans"; node [fontname="DejaVu Sans" fontsize=11];
+  edge [fontname="DejaVu Sans" fontsize=9];
+  __start [shape=circle, style=filled, fillcolor=black, width=0.25, label=""];
+  new [shape=box, style="rounded,filled", fillcolor="#EEF4FB", label="Новое\n(new)"];
+  returned [shape=box, style="rounded,filled", fillcolor="#EEF4FB", label="Возвращено\n(returned)"];
+  assigned [shape=box, style="rounded,filled", fillcolor="#EEF4FB", label="Назначено\n(assigned)"];
+  awaiting_approval [shape=box, style="rounded,filled", fillcolor="#EEF4FB", label="Ожидает согласования\n(awaiting_approval)"];
+  awaiting_confirmation [shape=box, style="rounded,filled", fillcolor="#EEF4FB", label="Ожидает подтверждения\n(awaiting_confirmation)"];
+  in_progress [shape=box, style="rounded,filled", fillcolor="#EEF4FB", label="В работе\n(in_progress)"];
+  completed [shape=doublecircle, width=1.2, label="Выполнено\n(completed)"];
+  rejected [shape=doublecircle, width=1.2, label="Отклонено\n(rejected)"];
+  cancelled [shape=doublecircle, width=1.2, label="Отменено\n(cancelled)"];
+  expired [shape=doublecircle, width=1.2, label="Закрыто по сроку\n(expired)"];
+  __start -> new;
+  new -> assigned [label="assign [переданы master и contractor]"];
+  new -> returned [label="return [указан comment]"];
+  new -> rejected [label="reject [указан comment]"];
+  new -> cancelled [label="cancel [true]"];
+  returned -> new [label="resubmit [true]"];
+  returned -> cancelled [label="cancel [true]"];
+  assigned -> assigned [label="inspect [contractor_confirmed = false]"];
+  assigned -> awaiting_confirmation [label="inspect [contractor_confirmed = true AND estimate ≤ 30000]"];
+  assigned -> awaiting_approval [label="inspect [contractor_confirmed = true AND estimate > 30000]"];
+  assigned -> assigned [label="confirm_visit [inspection_result не заполнен]"];
+  assigned -> awaiting_confirmation [label="confirm_visit [inspection_result заполнен AND estimate ≤ 30000]"];
+  assigned -> awaiting_approval [label="confirm_visit [inspection_result заполнен AND estimate > 30000]"];
+  assigned -> cancelled [label="cancel [true]"];
+  awaiting_approval -> awaiting_confirmation [label="approve [true]"];
+  awaiting_approval -> rejected [label="reject_estimate [указан comment]"];
+  awaiting_approval -> cancelled [label="cancel [true]"];
+  awaiting_confirmation -> in_progress [label="confirm [true]"];
+  awaiting_confirmation -> expired [label="expire [таймер: 3 дня истёк]"];
+  awaiting_confirmation -> cancelled [label="cancel [true]"];
+  in_progress -> completed [label="complete_work [true]"];
+}

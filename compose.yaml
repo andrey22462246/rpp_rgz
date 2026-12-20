@@ -1,0 +1,46 @@
+# Environment: database, one-off schema migration, application.
+# Usage: POSTGRES_PASSWORD=<password> docker compose up -d --build
+
+x-app-env: &app-env
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+  DB_HOST: db
+  DB_USER: app
+  DB_NAME: appeals
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: appeals
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "app", "-d", "appeals"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # No "ports" section: the database is reachable only inside the compose network.
+
+  migrate:
+    build: .
+    command: python -m scripts.create_schema
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    environment: *app-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  pgdata:
